@@ -1,0 +1,72 @@
+[
+  {
+    "id": "biblioteca",
+    "type": "tab",
+    "label": "Catálogo de historia",
+    "disabled": false,
+    "info": "Cada obra de Open Library se publica en Kafka con el identificador de obra como clave."
+  },
+  {
+    "id": "entrada",
+    "type": "http in",
+    "z": "biblioteca",
+    "name": "Obras de Open Library",
+    "url": "/eventos",
+    "method": "post",
+    "x": 180,
+    "y": 140,
+    "wires": [
+      [
+        "kafka"
+      ]
+    ]
+  },
+  {
+    "id": "kafka",
+    "type": "function",
+    "z": "biblioteca",
+    "name": "Validar y publicar en Kafka",
+    "func": "const evento = msg.payload;\nif (!evento || typeof evento.id !== \"string\" || !evento.id.trim() ||\n    typeof evento.obra_id !== \"string\" || !/^\\/works\\/OL[0-9]+W$/.test(evento.obra_id) ||\n    typeof evento.titulo !== \"string\" || !evento.titulo.trim() ||\n    !Number.isInteger(evento.ediciones) || evento.ediciones < 0 ||\n    evento.tema !== \"history\" || typeof evento.consultado_en !== \"string\" ||\n    !Number.isFinite(Date.parse(evento.consultado_en))) {\n    msg.statusCode = 400;\n    msg.payload = { error: \"Evento no válido\" };\n    return [msg, null];\n}\n\ntry {\n    const producer = context.get(\"producer\");\n    let connection = context.get(\"connection\");\n    if (!connection) {\n        connection = producer.connect().catch(error => {\n            context.set(\"connection\", null);\n            throw error;\n        });\n        context.set(\"connection\", connection);\n    }\n    await connection;\n    const [confirmacion] = await producer.send({\n        topic: env.get(\"KAFKA_TOPIC\"),\n        acks: -1,\n        timeout: 5000,\n        messages: [{ key: evento.obra_id, value: JSON.stringify(evento) }]\n    });\n    msg.statusCode = 202;\n    msg.payload = {\n        id: evento.id,\n        clave: evento.obra_id,\n        particion: confirmacion.partition,\n        offset: confirmacion.baseOffset\n    };\n} catch (error) {\n    node.warn(error.message);\n    msg.statusCode = 503;\n    msg.payload = { error: \"Kafka no confirmó el evento\", id: evento.id };\n}\nreturn [msg, { payload: { estado: msg.statusCode, ...msg.payload } }];",
+    "outputs": 2,
+    "noerr": 0,
+    "initialize": "const kafka = global.get(\"kafka\");\ncontext.set(\"producer\", kafka.producer({\n    createPartitioner: global.get(\"partitioner\"),\n    allowAutoTopicCreation: false,\n    retry: { retries: 4, maxRetryTime: 1500 }\n}));\ncontext.set(\"connection\", null);",
+    "finalize": "const producer = context.get(\"producer\");\nif (producer) producer.disconnect().catch(error => node.warn(error.message));",
+    "libs": [],
+    "x": 450,
+    "y": 140,
+    "wires": [
+      [
+        "respuesta"
+      ],
+      [
+        "debug"
+      ]
+    ]
+  },
+  {
+    "id": "respuesta",
+    "type": "http response",
+    "z": "biblioteca",
+    "name": "Respuesta HTTP",
+    "statusCode": "",
+    "headers": {},
+    "x": 710,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "debug",
+    "type": "debug",
+    "z": "biblioteca",
+    "name": "Publicaciones y errores",
+    "active": true,
+    "tosidebar": true,
+    "console": true,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 730,
+    "y": 180,
+    "wires": []
+  }
+]
