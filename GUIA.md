@@ -11,11 +11,11 @@ El productor de Python consulta el tema `history` de Open Library por páginas. 
 
 | Portátil | IP del cable | Grupo de tres | Grupo de dos |
 | --- | --- | --- | --- |
-| A | `10.0.N.1` | kafka1, nodered, productor, consumidor1 | Igual |
-| B | `10.0.N.2` | kafka2, consumidor2 | kafka2, kafka3, consumidor2, consumidor3 |
+| A | `10.0.N.1` | kafka1, nodered, productor, consumidor1 | kafka1, kafka3, nodered, productor, consumidor1, consumidor3 |
+| B | `10.0.N.2` | kafka2, consumidor2 | Igual |
 | C | `10.0.N.3` | kafka3, consumidor3 | — |
 
-En **cada equipo** ejecutad `Copy-Item .env.example .env` y editad `.env` con las direcciones reales. Los tres valores tienen que coincidir en todos los portátiles. En grupo de dos, los campos `BROKER_2_HOST` y `BROKER_3_HOST` llevan la IP de B. El fichero `.env.local` es para una prueba de Docker en un solo equipo.
+En **cada equipo** ejecutad `Copy-Item .env.example .env` si todavía no existe y editad `.env` con las direcciones reales. Los tres valores tienen que coincidir en todos los portátiles. En grupo de dos, los campos `BROKER_1_HOST` y `BROKER_3_HOST` llevan la IP de A. Si habíais colocado `kafka3` y `consumidor3` en B, parad esos dos servicios en B con `docker compose stop kafka3 consumidor3` antes de editar el fichero en ambos equipos. El fichero `.env.local` es para una prueba de Docker en un solo equipo.
 
 Solo en **A**, ejecutad `Copy-Item openlibrary.env.example openlibrary.env` y rellenad `OPENLIBRARY_CONTACT` con un correo real de contacto del grupo. Python lo incluye en el `User-Agent` de Open Library. La API requiere que A mantenga acceso a Internet por la Wi-Fi durante las pruebas.
 
@@ -25,8 +25,8 @@ En cada portátil ejecutad solo el comando que le corresponde. Lanzad los comand
 
 | Portátil | Grupo de tres | Grupo de dos |
 | --- | --- | --- |
-| A | `docker compose up -d kafka1` | `docker compose up -d kafka1` |
-| B | `docker compose up -d kafka2` | `docker compose up -d kafka2 kafka3` |
+| A | `docker compose up -d kafka1` | `docker compose up -d kafka1 kafka3` |
+| B | `docker compose up -d kafka2` | `docker compose up -d kafka2` |
 | C | `docker compose up -d kafka3` | — |
 
 Desde otro portátil, comprobad los dos puertos de cada broker con `Test-NetConnection 10.0.N.1 -Port 19092`, cambiando IP y puerto según corresponda. Los pares son 19092/19093, 29092/29093 y 39092/39093. Tiene que aparecer `TcpTestSucceeded : True`. Si falla, comprobad `docker compose ps`, el cableado, las IP y el firewall. Si el firewall bloquea los puertos, abrid PowerShell como administrador en el equipo afectado y permitid solo los puertos de sus brokers desde la subred del grupo. Ejemplo para A del grupo 7.
@@ -34,6 +34,8 @@ Desde otro portátil, comprobad los dos puertos de cada broker con `Test-NetConn
 ```powershell
 New-NetFirewallRule -DisplayName 'Kafka UD2 A' -Direction Inbound -Action Allow -Protocol TCP -LocalAddress 10.0.7.1 -LocalPort 19092,19093 -RemoteAddress 10.0.7.0/24
 ```
+
+En grupo de dos, añadid `39092,39093` a los puertos de A si hay que abrirlos.
 
 En A, cread el topic una vez y revisad su descripción. Si Kafka aún está arrancando, esperad unos segundos y repetid.
 
@@ -46,8 +48,8 @@ Guardad la **captura 3** cuando todas las filas muestren tres miembros en `Isr`.
 
 ## 3. Arrancad el flujo y los consumidores
 
-- **A** ejecuta `docker compose up -d --build nodered consumidor1`.
-- **B** ejecuta `docker compose up -d --build consumidor2` si sois tres o `docker compose up -d --build consumidor2 consumidor3` si sois dos.
+- **A** ejecuta `docker compose up -d --build nodered consumidor1` si sois tres o `docker compose up -d --build nodered consumidor1 consumidor3` si sois dos.
+- **B** ejecuta `docker compose up -d --build consumidor2`.
 - **C**, si existe, ejecuta `docker compose up -d --build consumidor3`.
 - En **A**, abrid `http://localhost:1880`. El flujo ya se carga desde `flows.json`. Haced la **captura 2** del editor con el flujo completo. Para exportarlo desde el editor, usad **☰ → Exportar → Flujo actual → Descargar**. El JSON incluido contiene el mismo flujo.
 - En **A**, ejecutad `docker compose up -d productor`. Haced la **captura 1** cuando `docker compose logs --tail 30 productor` muestre una página de Open Library y obras con respuestas `HTTP 202`. Copiad también el JSON de una obra del log para el ejemplo de la memoria. El productor consulta como máximo una página cada 30 segundos y deja un segundo entre obras. Si el log muestra errores de conexión, comprobad desde A el acceso a la API por Wi-Fi.

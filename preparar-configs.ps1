@@ -16,7 +16,7 @@ try {
         B = @('kafka2', 'consumidor2')
     }
     if ($Integrantes -eq 2) {
-        $equipos.B += @('kafka3', 'consumidor3')
+        $equipos.A += @('kafka3', 'consumidor3')
     } else {
         $equipos['C'] = @('kafka3', 'consumidor3')
     }

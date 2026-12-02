@@ -33,8 +33,8 @@ Open Library publica un límite general de **1 petición por segundo** y un lím
 
 | Portátil | IP Ethernet | Contenedores |
 | --- | --- | --- |
-| A | [IP de A] | kafka1, nodered, productor, consumidor1 |
-| B | [IP de B] | kafka2, consumidor2 [y kafka3, consumidor3 si sois dos] |
+| A | [IP de A] | kafka1, nodered, productor, consumidor1 [y kafka3, consumidor3 si sois dos] |
+| B | [IP de B] | kafka2, consumidor2 |
 | C [quitar fila si sois dos] | [IP de C] | kafka3, consumidor3 |
 
 Los equipos usan el mismo switch y el tráfico entre portátiles viaja por las IP Ethernet. La Wi-Fi del centro se usa para la conexión a Internet.
