@@ -1,0 +1,1 @@
+Poned aqui las capturas: 01_productor.png, 02_nodered.png, 03_topic_antes.png, 04_consumidores_antes.png, 05_resultado.png, 06_topic_despues.png, 07_pipeline_despues.png, 08_consumidores_despues.png
