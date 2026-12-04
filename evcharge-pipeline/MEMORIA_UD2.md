@@ -13,17 +13,15 @@ INSTRUCCIONES (borrar este comentario antes de convertir):
 
 **Sistemas de Big Data · Curso 2026/27**
 
-<br>
-
-**Grupo:** [RELLENAR: nombre del grupo, p. ej. «Grupo N · EVCharge»]
+**Grupo:** Grupo de Alfonso, Carlos y Alonso · EVCharge
 
 **Integrantes:**
 
-- [RELLENAR: Nombre y apellidos 1]
-- [RELLENAR: Nombre y apellidos 2]
-- [RELLENAR: Nombre y apellidos 3]
+- Alfonso
+- Carlos
+- Alonso Coronado Alcalde
 
-**Tema:** EVCharge — telemetría en streaming de una red de puntos de carga de vehículos eléctricos.
+**Tema:** EVCharge - telemetría en streaming de una red de puntos de carga de vehículos eléctricos.
 
 <div style="page-break-after: always;"></div>
 
@@ -32,8 +30,6 @@ INSTRUCCIONES (borrar este comentario antes de convertir):
 ### 1.1 Qué datos ingerimos
 
 Ingerimos las lecturas de telemetría de una red de **12 estaciones de carga** de vehículos eléctricos repartidas por 4 ciudades andaluzas (Córdoba, Sevilla, Málaga y Granada, 3 estaciones por ciudad, 2 conectores cada una). **Cada evento representa una lectura de una estación en un instante**: en qué estado está (libre, cargando o en fallo), qué potencia entrega, a qué tensión, con qué temperatura y cuánta energía lleva cargada la sesión en curso.
-
-El tema es inventado por el grupo y no repite ninguno de los escenarios vistos en clase.
 
 ### 1.2 Origen: productor simulado en Python
 
