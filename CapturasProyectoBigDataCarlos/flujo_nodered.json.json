@@ -1,0 +1,140 @@
+[
+    {
+        "id": "f6f2187d.f17ca8",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "d80bdf58f4c90c56",
+        "type": "kafkajs-client",
+        "name": "",
+        "brokers": "10.0.2.1:9092,10.0.2.2:9092,10.0.2.3:9092",
+        "clientid": "nodered-evcharge",
+        "connectiontimeout": 3000,
+        "requesttimeout": 25000,
+        "advancedretry": false,
+        "maxretrytime": 30000,
+        "initialretrytime": 300,
+        "factor": 0.2,
+        "multiplier": 2,
+        "retries": 5,
+        "auth": "none",
+        "tlsselfsign": false,
+        "tlscacert": "",
+        "tlsclientcert": "",
+        "tlsprivatekey": "",
+        "tlspassphrase": "",
+        "saslssl": true,
+        "saslmechanism": "plain",
+        "loglevel": "error"
+    },
+    {
+        "id": "3cc11d24.ff01a2",
+        "type": "comment",
+        "z": "f6f2187d.f17ca8",
+        "name": "WARNING: please check you have started this container with a volume that is mounted to /data\\n otherwise any flow changes are lost when you redeploy or upgrade the container\\n (e.g. upgrade to a more recent node-red docker image).\\n  If you are using named volumes you can ignore this warning.\\n Double click or see info side panel to learn how to start Node-RED in Docker to save your work",
+        "info": "\nTo start docker with a bind mount volume (-v option), for example:\n\n```\ndocker run -it -p 1880:1880 -v /home/user/node_red_data:/data --name mynodered nodered/node-red\n```\n\nwhere `/home/user/node_red_data` is a directory on your host machine where you want to store your flows.\n\nIf you do not do this then you can experiment and redploy flows, but if you restart or upgrade the container the flows will be disconnected and lost. \n\nThey will still exist in a hidden data volume, which can be recovered using standard docker techniques, but that is much more complex than just starting with a named volume as described above.",
+        "x": 370,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "1008122c50919435",
+        "type": "http in",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "url": "/evento",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 110,
+        "y": 240,
+        "wires": [
+            [
+                "8c2494bfcf060e8e"
+            ]
+        ]
+    },
+    {
+        "id": "8c2494bfcf060e8e",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "clave y topic",
+        "func": "const e = msg.payload;\nif (!e || !e.estacion_id) {\n    return [null, { res: msg.res, statusCode: 400, payload: { error: \"falta estacion_id\" } }];\n}\nconst aKafka = {\n    topic: \"evcharge-lecturas\",\n    key: e.estacion_id,                 // <- LA CLAVE\n    payload: JSON.stringify(e)\n};\nconst respuesta = { res: msg.res, statusCode: 202, payload: { ok: true } };\nreturn [aKafka, respuesta];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 290,
+        "y": 240,
+        "wires": [
+            [
+                "11ea92c4a76ae840",
+                "0b84524b7f1a47eb"
+            ],
+            [
+                "727699a1214dcc19"
+            ]
+        ]
+    },
+    {
+        "id": "11ea92c4a76ae840",
+        "type": "kafkajs-producer",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "client": "d80bdf58f4c90c56",
+        "topic": "evcharge-lecturas",
+        "advancedoptions": true,
+        "acknowledge": "all",
+        "partition": "",
+        "headeritems": {},
+        "key": "",
+        "responsetimeout": 30000,
+        "transactiontimeout": 60000,
+        "metadatamaxage": 300000,
+        "allowautotopiccreation": false,
+        "x": 580,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "727699a1214dcc19",
+        "type": "http response",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 550,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "0b84524b7f1a47eb",
+        "type": "debug",
+        "z": "f6f2187d.f17ca8",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 560,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "e1a064778e033242",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-kafkajs": "0.0.7"
+        }
+    }
+]
